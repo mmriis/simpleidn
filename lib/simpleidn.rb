@@ -27,7 +27,7 @@ module SimpleIDN
     # point (for use in representing integers) in the range 0 to
     # base-1, or base if cp is does not represent a value.
     def decode_digit(cp)
-      cp - 48 < 10 ? cp - 22 : cp - 65 < 26 ? cp - 65 : cp - 97 < 26 ? cp - 97 : BASE
+      (cp >= 48 && cp < 58) ? cp - 22 : (cp >= 65 && cp < 91) ? cp - 65 : (cp >= 97 && cp < 123) ? cp - 97 : BASE
     end
 
     # encode_digit(d) returns the basic code point whose value
@@ -66,17 +66,22 @@ module SimpleIDN
       # Handle the basic code points: Let basic be the number of input code
       # points before the last delimiter, or 0 if there is none, then
       # copy the first basic code points to the output.
-      basic = input.rindex(DELIMITER) || 0
+      raise(ConversionError, "Empty punycode input") if input.empty?
+      delim_idx = input.rindex(DELIMITER)
+      if !delim_idx.nil?
+        raise(ConversionError, "Leading delimiter in punycode input") if delim_idx == 0
+        raise(ConversionError, "Trailing delimiter in punycode input") if delim_idx == input.length - 1
+        basic = delim_idx
+      else
+        basic = 0
+      end
 
       input[0, basic].each do |char|
         raise(ConversionError, "Illegal input >= 0x80") if char > ASCII_MAX
         output << char
       end
 
-      # Main decoding loop: Start just after the last delimiter if any
-      # basic code points were copied; start at the beginning otherwise.
-
-      ic = basic > 0 ? basic + 1 : 0
+      ic = !delim_idx.nil? ? basic + 1 : 0
       while ic < input.length
         # ic is the index of the next character to be consumed,
 
@@ -114,6 +119,7 @@ module SimpleIDN
         raise(ConversionError, "punycode_overflow(3)") if (i / out) > MAXINT - n
 
         n += (i / out)
+        raise(ConversionError, "Invalid Unicode scalar value") if n > 0x10FFFF || (n >= 0xD800 && n <= 0xDFFF)
         i %= out
 
         # Insert n at position i of the output:
