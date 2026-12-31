@@ -32,10 +32,14 @@ describe "SimpleIDN" do
       expect { SimpleIDN.to_unicode('xn---') }.to raise_error(SimpleIDN::ConversionError)
     end
 
-    it "raises ConversionError on non-alphanumeric delta bytes and leading or trailing delimiters" do
+    it "raises ConversionError on non-alphanumeric delta bytes and all-ASCII labels" do
       expect { SimpleIDN.to_unicode('xn---bbk') }.to raise_error(SimpleIDN::ConversionError)
       expect { SimpleIDN.to_unicode('xn--$b') }.to raise_error(SimpleIDN::ConversionError)
       expect { SimpleIDN.to_unicode('xn--a-') }.to raise_error(SimpleIDN::ConversionError)
+    end
+
+    it "round-trips all-ASCII input through Punycode" do
+      expect(SimpleIDN::Punycode.decode(SimpleIDN::Punycode.encode("a"))).to eq("a")
     end
 
     it "raises ConversionError on UTF-16 surrogates and scalars above U+10FFFF" do

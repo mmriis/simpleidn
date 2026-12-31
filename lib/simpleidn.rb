@@ -66,22 +66,17 @@ module SimpleIDN
       # Handle the basic code points: Let basic be the number of input code
       # points before the last delimiter, or 0 if there is none, then
       # copy the first basic code points to the output.
-      raise(ConversionError, "Empty punycode input") if input.empty?
-      delim_idx = input.rindex(DELIMITER)
-      if !delim_idx.nil?
-        raise(ConversionError, "Leading delimiter in punycode input") if delim_idx == 0
-        raise(ConversionError, "Trailing delimiter in punycode input") if delim_idx == input.length - 1
-        basic = delim_idx
-      else
-        basic = 0
-      end
+      basic = input.rindex(DELIMITER) || 0
 
       input[0, basic].each do |char|
         raise(ConversionError, "Illegal input >= 0x80") if char > ASCII_MAX
         output << char
       end
 
-      ic = !delim_idx.nil? ? basic + 1 : 0
+      # Main decoding loop: Start just after the last delimiter if any
+      # basic code points were copied; start at the beginning otherwise.
+
+      ic = basic > 0 ? basic + 1 : 0
       while ic < input.length
         # ic is the index of the next character to be consumed,
 
