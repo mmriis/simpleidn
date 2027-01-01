@@ -27,7 +27,7 @@ module SimpleIDN
     # point (for use in representing integers) in the range 0 to
     # base-1, or base if cp is does not represent a value.
     def decode_digit(cp)
-      cp - 48 < 10 ? cp - 22 : cp - 65 < 26 ? cp - 65 : cp - 97 < 26 ? cp - 97 : BASE
+      (cp >= 48 && cp < 58) ? cp - 22 : (cp >= 65 && cp < 91) ? cp - 65 : (cp >= 97 && cp < 123) ? cp - 97 : BASE
     end
 
     # encode_digit(d) returns the basic code point whose value
@@ -114,6 +114,7 @@ module SimpleIDN
         raise(ConversionError, "punycode_overflow(3)") if (i / out) > MAXINT - n
 
         n += (i / out)
+        raise(ConversionError, "Invalid Unicode scalar value") if n > 0x10FFFF || (n >= 0xD800 && n <= 0xDFFF)
         i %= out
 
         # Insert n at position i of the output:
