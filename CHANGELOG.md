@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2027-01-01)
+
+- `to_unicode` now raises `SimpleIDN::ConversionError` when the encoded part of an `xn--` label contains a character that is not a Punycode digit. Some invalid labels, such as `xn---bbk`, were previously decoded to unrelated text.
+- `to_unicode` now raises `SimpleIDN::ConversionError` instead of a plain `RangeError` when a label decodes to a surrogate or to a value above U+10FFFF.
+
 ## 0.3.0 (2026-09-01)
 
 - Update the UTS #46 / IDNA mapping table to Unicode 17.0.0 (was 15.1.0).
